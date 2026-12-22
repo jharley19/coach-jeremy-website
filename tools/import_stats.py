@@ -22,7 +22,6 @@ SEASON_COLUMNS = {
     "SMYO Kings Futsal 2024": "smyo-kings-futsal-2024",
     "SMYO Legacy Spring 2024": "smyo-legacy-spring-2024",
     "SMYO Legacy Fall 2024": "smyo-legacy-fall-2024",
-    "SMYO Legacy Fall 2025": "smyo-legacy-fall-2024",  # sheet heading says Fall 2025; it's the Fall 2024 season
     # Panthers + Kings share one column; PLAYER_SPLITS below sends the Kings players to their season
     "SMYO Panthers + SMYO Kings Futsal 2025": "smyo-panthers-futsal-2025",
     "SMYO Legacy Spring 2025": "smyo-legacy-spring-2025",
