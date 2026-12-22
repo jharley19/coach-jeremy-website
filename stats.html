@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Stats &amp; Records | Coach Jeremy Harley</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/img/coach-jeremy-headshot.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="data/site-data.js" defer></script>
+<script src="data/stats.js" defer></script>
+<script src="data/goals.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+</head>
+<body data-page="stats">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="topbar">
+  <strong>Coach Jeremy Harley</strong>
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+</header>
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+<div class="scrim" aria-hidden="true"></div>
+<div class="main">
+<main id="main-content" tabindex="-1">
+  <header class="page-head">
+    <div class="container">
+      <div class="eyebrow" style="color:#4fd88a">Stats &amp; records</div>
+      <h1 id="stats-title">Stats &amp; records</h1>
+      <p>Every goal and assist recorded across my teams, season by season.</p>
+      <nav class="switch" aria-label="Stats type">
+        <a id="switch-outdoor" href="stats.html?type=outdoor">Outdoor</a>
+        <a id="switch-futsal" href="stats.html?type=futsal">Futsal</a>
+      </nav>
+    </div>
+  </header>
+  <div class="container">
+    <div class="record-row" id="stats-cards" aria-label="Totals"></div>
+
+    <section class="section" id="records-section" aria-labelledby="records-h">
+      <div class="subhead"><h2 id="records-h">Records</h2><small>Points = 2 per goal + 1 per assist</small></div>
+      <div class="records" id="records"></div>
+    </section>
+
+    <section class="section" aria-label="Filters">
+      <div class="filters">
+        <label><span class="sr-only">Team and season</span><select id="f-season"></select></label>
+        <label><span class="sr-only">Search player</span><input id="f-player" type="search" placeholder="Search player…" autocomplete="off"></label>
+      </div>
+      <p class="sr-only" id="results-status" role="status"></p>
+      <div class="empty" id="stats-empty" hidden></div>
+    </section>
+
+    <section class="section" id="board-section" aria-labelledby="board-h">
+      <div class="subhead"><h2 id="board-h">Leaderboard</h2><small>Select a column header to sort</small></div>
+      <div class="table-wrap"><table id="board-table">
+        <caption class="sr-only">Player leaderboard: seasons, goals, assists and points</caption>
+        <thead><tr>
+          <th scope="col" class="rank">Rank</th>
+          <th scope="col" data-sort="name"><button type="button">Player</button></th>
+          <th scope="col" data-sort="teams"><button type="button">Team(s)</button></th>
+          <th scope="col" class="num" data-sort="seasons" data-type="num"><button type="button">Seasons</button></th>
+          <th scope="col" class="num" data-sort="goals" data-type="num"><button type="button">Goals</button></th>
+          <th scope="col" class="num" data-sort="assists" data-type="num"><button type="button">Assists</button></th>
+          <th scope="col" class="num" data-sort="points" data-type="num"><button type="button">Points</button></th>
+        </tr></thead><tbody></tbody>
+      </table></div>
+    </section>
+
+    <section class="section" id="season-section" aria-labelledby="season-h">
+      <div class="subhead"><h2 id="season-h">Season by season</h2><small>Every player's goals and assists for each team</small></div>
+      <div class="table-wrap"><table id="season-table">
+        <caption class="sr-only">Goals and assists by player and season</caption>
+        <thead><tr>
+          <th scope="col" data-sort="name"><button type="button">Player</button></th>
+          <th scope="col" data-sort="teamName"><button type="button">Team</button></th>
+          <th scope="col" data-sort="seasonLabel"><button type="button">Season</button></th>
+          <th scope="col" class="num" data-sort="goals" data-type="num"><button type="button">Goals</button></th>
+          <th scope="col" class="num" data-sort="assists" data-type="num"><button type="button">Assists</button></th>
+          <th scope="col" class="num" data-sort="points" data-type="num"><button type="button">Points</button></th>
+        </tr></thead><tbody></tbody>
+      </table></div>
+    </section>
+
+    <section class="section" id="log-section" aria-labelledby="log-h" hidden>
+      <h2 id="log-h">Game-by-game goal log</h2>
+      <div class="table-wrap"><table id="log-table">
+        <caption class="sr-only">Every goal, newest first</caption>
+        <thead><tr>
+          <th scope="col" data-sort="date"><button type="button">Date</button></th>
+          <th scope="col" data-sort="teamName"><button type="button">Team</button></th>
+          <th scope="col" data-sort="seasonLabel"><button type="button">Season</button></th>
+          <th scope="col" data-sort="opponent"><button type="button">Opponent</button></th>
+          <th scope="col" data-sort="scorer"><button type="button">Scorer</button></th>
+          <th scope="col" data-sort="assist"><button type="button">Assist</button></th>
+          <th scope="col">Notes</th>
+        </tr></thead><tbody></tbody>
+      </table></div>
+    </section>
+  </div>
+</main>
+<footer class="site-footer"><div class="container">© <span id="year"></span> Coach Jeremy Harley · <a href="mailto:coachjeremyharley@gmail.com">coachjeremyharley@gmail.com</a></div></footer>
+</div>
+</body>
+</html>

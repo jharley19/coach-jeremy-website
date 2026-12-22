@@ -1,1 +1,95 @@
-# coach-jeremy-website
+# Coach Jeremy Harley — website
+
+A static site (plain HTML/CSS/JS, no build step). All content lives in the `data/` folder:
+
+| What you want to change | File |
+| --- | --- |
+| Bio, email, booking links, homepage gallery | `data/site-data.js` (top section) |
+| Teams, seasons, roster, recap, memorable moments, results, photos | `data/site-data.js` (`TEAMS`) |
+| Goals & assists per player per season | `data/stats.js` — imported from the Soccer Stats Google Sheet |
+| Optional game-by-game goal log (date, opponent, scorer, assist) | `data/goals.js` |
+
+Text in `[square brackets]` is a placeholder and shows highlighted in yellow on the site until you replace it.
+
+## Pages
+
+- `index.html` — homepage: bio, booking (private training / film session), email, all teams, gallery
+- `season.html?id=<season-id>` — one page per team season: record, recap, moments, video, roster & player stats, results, photos
+- `stats.html?type=outdoor` / `stats.html?type=futsal` — records, career leaderboard and season-by-season table, filterable by team/season and player. Points = 2 per goal + 1 per assist, same as the sheet.
+
+The side nav is built automatically from `TEAMS`, so adding a team or season there adds its page and nav link.
+
+## Updating stats from the Google Sheet
+
+1. Open the Soccer Stats sheet → **File → Download → Comma-separated values (.csv)**
+2. Run:
+
+```bash
+python3 tools/import_stats.py ~/Downloads/"Soccer Stats - Sheet1.csv"
+```
+
+That rewrites `data/stats.js`. The site adds up all totals itself, so it ignores the sheet's Futsal/Outdoor/TOTAL columns.
+
+**New season column in the sheet?** Add the season to `data/site-data.js`, then add one line to `SEASON_COLUMNS` at the top of `tools/import_stats.py` mapping the sheet heading (the text after "Goals ") to the new season id. The script stops and tells you if it finds a heading it doesn't know.
+
+**One sheet column holding two teams?** List the players who belong to the other team under `PLAYER_SPLITS` in the same file (the SMYO Panthers Futsal 2025 column is split this way, sending the Kings players to Kings Winter 2025). Sheet spellings can be corrected under `NAME_FIXES`.
+
+## Adding things
+
+**A game-by-game goal (optional)** — add one line to `data/goals.js`. This only adds a "goal log" with dates and opponents; it doesn't change the totals for a season that already has stats in `data/stats.js`:
+
+```js
+{ season: "smyo-panthers-futsal-2025", date: "2025-01-18", opponent: "Opponent FC", scorer: "Player Name", assist: "Other Player", type: "", note: "" },
+```
+
+The `season` id decides whether it counts as outdoor or futsal.
+
+**A roster** — in the season inside `data/site-data.js`:
+
+```js
+roster: [
+  { number: 10, name: "Player Name", position: "MF" },
+],
+```
+
+Spell names exactly as they are in the sheet so stats line up with roster entries.
+
+**Results** (optional — the W-L-T record and goals for/against are worked out from these):
+
+```js
+results: [
+  { date: "2025-01-18", opponent: "Opponent FC", gf: 3, ga: 1, note: "Semifinal" },
+],
+```
+
+A game that was level and went to penalties gets `pks: [4, 3]` (ours, theirs), which decides the W or L.
+
+If you don't want to enter every game, leave `results` empty and fill in `record: { w: 8, l: 2, d: 1 }` instead (`d` is ties).
+
+**A new season or team** — copy an existing season block, give it a new unique `id`, and update the label, photos and text.
+
+**Photos** — put the web-sized image in `assets/img/` and reference it by file name. The originals in `images/` aren't used by the site; to make a web-sized copy on a Mac:
+
+```bash
+sips -s format jpeg -s formatOptions 78 -Z 1600 "images/my-photo.JPG" --out assets/img/my-photo.jpg
+```
+
+## YouTube
+
+The channel link is `youtube` at the top of `data/site-data.js`. Each season also has a `youtube: ""` field — paste a playlist or game link there and that season's "Watch film" button goes straight to it.
+
+## Booking
+
+The booking buttons open a pre-filled email to coachjeremyharley@gmail.com. To use an online scheduler instead (Calendly, Google Calendar appointment page, etc.), paste its link into `booking.privateTraining` / `booking.filmSession` in `data/site-data.js`.
+
+## Running it locally
+
+```bash
+python3 -m http.server 8765
+```
+
+Then open http://localhost:8765. (Opening `index.html` directly also works.)
+
+## Publishing
+
+Any static host works. With GitHub Pages: push to GitHub → repo **Settings → Pages** → deploy from the `main` branch, root folder.

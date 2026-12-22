@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Coach Jeremy Harley | Soccer &amp; Futsal Coach</title>
+<meta name="description" content="Coach Jeremy Harley — soccer and futsal coach. Private training, film sessions, team history and stats.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/img/coach-jeremy-headshot.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="data/site-data.js" defer></script>
+<script src="data/stats.js" defer></script>
+<script src="data/goals.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+</head>
+<body data-page="home">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="topbar">
+  <strong>Coach Jeremy Harley</strong>
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+</header>
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+<div class="scrim" aria-hidden="true"></div>
+<div class="main">
+<main id="main-content" tabindex="-1">
+
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="container">
+      <div>
+        <div class="eyebrow" style="color:#4fd88a">Soccer &amp; futsal coach</div>
+        <h1 id="hero-h">Coach <span>Jeremy Harley</span></h1>
+        <p>Developing confident, smart, competitive players — on the grass and on the futsal court.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#book">📅 Book a session</a>
+          <a class="btn btn-ghost" id="hero-email" href="mailto:coachjeremyharley@gmail.com">✉️ Email me</a>
+          <a class="btn btn-ghost" data-youtube href="https://www.youtube.com/@CoachJeremyHarley" target="_blank" rel="noopener">▶ YouTube<span class="sr-only"> channel (opens in a new tab)</span></a>
+        </div>
+      </div>
+      <div class="hero-photo"><img src="assets/img/coach-jeremy-headshot.jpg" alt="Coach Jeremy Harley smiling on the field in a red training top"></div>
+    </div>
+  </section>
+
+  <section class="section" id="about" aria-labelledby="about-h">
+    <div class="container bio-grid">
+      <div>
+        <div class="eyebrow">About</div>
+        <h2 id="about-h">Meet Coach Jeremy</h2>
+        <div id="bio"></div>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="stat-strip" id="home-stats" aria-label="Career at a glance"></div>
+    </div>
+  </section>
+
+  <section class="section" id="book" aria-labelledby="book-h">
+    <div class="container">
+      <div class="eyebrow">Train with me</div>
+      <h2 id="book-h">Schedule a session</h2>
+      <p class="lead">One-on-one and small-group work for players who want to level up, plus film breakdowns of your own games.</p>
+      <div class="book-grid">
+        <div class="card book-card">
+          <div class="icon" aria-hidden="true">⚽</div>
+          <h3>Private training</h3>
+          <p>Individual or small-group sessions built around the player's position and goals.</p>
+          <ul><li>Technical work: first touch, passing, finishing</li><li>1v1 attacking &amp; defending</li><li>Futsal-style speed of play</li></ul>
+          <div><a class="btn btn-primary" id="book-training" href="#">Request private training</a></div>
+        </div>
+        <div class="card book-card film">
+          <div class="icon" aria-hidden="true">🎥</div>
+          <h3>Film session</h3>
+          <p>We watch your game footage together and break down decisions, positioning and habits.</p>
+          <ul><li>Clip-by-clip review of your matches</li><li>Positional &amp; tactical feedback</li><li>Clear takeaways for your next game</li></ul>
+          <div><a class="btn btn-outline" id="book-film" href="#">Request a film session</a></div>
+        </div>
+      </div>
+      <div class="card yt-card">
+        <div><h3>🎬 Game film on YouTube</h3><p>Full games and highlights from my teams live on my channel.</p></div>
+        <a class="btn btn-primary" data-youtube href="https://www.youtube.com/@CoachJeremyHarley" target="_blank" rel="noopener">▶ Visit @CoachJeremyHarley<span class="sr-only"> on YouTube (opens in a new tab)</span></a>
+      </div>
+      <p class="contact-line">Questions? Email <a id="contact-email" href="mailto:coachjeremyharley@gmail.com">coachjeremyharley@gmail.com</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="teams" aria-labelledby="teams-h">
+    <div class="container">
+      <div class="eyebrow">Coaching history</div>
+      <h2 id="teams-h">Teams &amp; seasons</h2>
+      <div class="team-grid" id="team-grid"></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="gallery-h">
+    <div class="container">
+      <div class="eyebrow">On the sideline</div>
+      <h2 id="gallery-h">Gallery</h2>
+      <div class="gallery" id="gallery"></div>
+    </div>
+  </section>
+
+</main>
+<footer class="site-footer"><div class="container">© <span id="year"></span> Coach Jeremy Harley · <a href="mailto:coachjeremyharley@gmail.com">coachjeremyharley@gmail.com</a></div></footer>
+</div>
+</body>
+</html>
