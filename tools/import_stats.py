@@ -22,12 +22,13 @@ SEASON_COLUMNS = {
     "SMYO Kings Futsal 2024": "smyo-kings-futsal-2024",
     "SMYO Legacy Spring 2024": "smyo-legacy-spring-2024",
     "SMYO Legacy Fall 2024": "smyo-legacy-fall-2024",
-    "SMYO Panthers Futsal 2025": "smyo-panthers-futsal-2025",
+    "SMYO Legacy Fall 2025": "smyo-legacy-fall-2024",  # sheet heading says Fall 2025; it's the Fall 2024 season
+    # Panthers + Kings share one column; PLAYER_SPLITS below sends the Kings players to their season
+    "SMYO Panthers + SMYO Kings Futsal 2025": "smyo-panthers-futsal-2025",
     "SMYO Legacy Spring 2025": "smyo-legacy-spring-2025",
     # Fall 2025 + Spring 2026 are one combined page on the site (stats are added together)
-    "ASA 09/09 Girls Red Fall 2025": "asa-0809-girls-2025-26",  # sheet heading says 09/09
     "ASA 08/09 Girls Red Fall 2025": "asa-0809-girls-2025-26",
-    "SMYO Tortas Futsal 2026": "smyo-tortas-futsal-2026",
+    "SMYO Legacy Futsal 2026": "smyo-legacy-futsal-2026",
     "ASA 08/09 Girls Red Spring 2026": "asa-0809-girls-2025-26",
     "ASA 09/10 Boys White Fall 2026": "asa-0910-white-fall-2026",
     "ASA 09/10 Boys Red Futsal 2027": "asa-0910-red-futsal-2027",
@@ -36,7 +37,7 @@ IGNORE = {"Futsal", "Outdoor", "TOTAL"}
 
 # A sheet column that holds two teams: players listed here go to the other season id.
 PLAYER_SPLITS = {
-    "SMYO Panthers Futsal 2025": {
+    "SMYO Panthers + SMYO Kings Futsal 2025": {
         "smyo-kings-futsal-2025": [
             "Anthoney Galdamez", "Nana Boateng", "Jquorie Robinson",
             "Zackary Mayo", "Edwin Dubon Leiva", "Khloe Cooke",
@@ -46,7 +47,7 @@ PLAYER_SPLITS = {
 
 # Sheet spelling  ->  correct spelling used on the site
 NAME_FIXES = {
-    "Zachary Mayo": "Zackary Mayo",
+    # "Sheet Name": "Correct Name",
 }
 
 

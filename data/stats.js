@@ -98,7 +98,7 @@ window.SEASON_STATS = {
     ["Sundrea Jones", 0, 1],
     ["Valeria Salvador", 0, 1]
   ],
-  "smyo-tortas-futsal-2026": [
+  "smyo-legacy-futsal-2026": [
     ["Liam Gibney", 20, 6],
     ["Caleb Madden", 6, 9],
     ["Gianluca Meli", 4, 7],

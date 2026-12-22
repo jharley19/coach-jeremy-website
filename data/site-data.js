@@ -37,7 +37,7 @@ window.SITE = {
     "asa-0910-red-futsal-2027",
     "asa-0910-white-fall-2026",
     "asa-0809-girls-2025-26",
-    "smyo-tortas-futsal-2026",
+    "smyo-legacy-futsal-2026",
     "smyo-legacy-spring-2025",
     "smyo-panthers-futsal-2025",
     "smyo-kings-futsal-2025",
@@ -186,18 +186,18 @@ window.TEAMS = [
     ],
   },
   {
-    id: "smyo-tortas",
-    name: "SMYO Tortas",
+    id: "smyo-legacy-futsal",
+    name: "SMYO Legacy",
     club: "SMYO",
     type: "futsal",
     seasons: [
       {
-        id: "smyo-tortas-futsal-2026",
+        id: "smyo-legacy-futsal-2026",
         label: "2026",
         photos: [
           {
-            src: "smyo-tortas-futsal-2026.jpg",
-            alt: "SMYO Tortas futsal 2026",
+            src: "smyo-legacy-futsal-2026.jpg",
+            alt: "SMYO Legacy futsal 2026",
           },
         ],
         youtube: "",

@@ -14,7 +14,7 @@ The website for Coach Jeremy Harley's soccer and futsal coaching career. It brin
 | ASA 2009/10 Boys Red | Futsal | 2027 |
 | ASA 2009/10 Boys White | Outdoor | Fall 2026 🏆 |
 | ASA 2008/09 Girls Red | Outdoor | Fall 2025 & Spring 2026 |
-| SMYO Tortas | Futsal | 2026 |
+| SMYO Legacy | Futsal | 2026 |
 | SMYO Legacy | Outdoor | Spring 2025, Fall 2024, Spring 2024 |
 | SMYO Panthers | Futsal | Winter 2025 🏆 |
 | McDonough Boys (Varsity & JV) | Outdoor | Fall 2024 |
@@ -85,7 +85,7 @@ That rewrites `data/stats.js`. The site adds up all totals itself, so it ignores
 
 **New season column in the sheet?** Add the season to `data/site-data.js`, then add one line to `SEASON_COLUMNS` at the top of `tools/import_stats.py` mapping the sheet heading (the text after "Goals ") to the new season id. The script stops and tells you if it finds a heading it doesn't know.
 
-**One sheet column holding two teams?** List the players who belong to the other team under `PLAYER_SPLITS` in the same file (the SMYO Panthers Futsal 2025 column is split this way, sending the Kings players to Kings Winter 2025). Sheet spellings can be corrected under `NAME_FIXES`.
+**One sheet column holding two teams?** List the players who belong to the other team under `PLAYER_SPLITS` in the same file (the "SMYO Panthers + SMYO Kings Futsal 2025" column is split this way, sending the Kings players to Kings Winter 2025). Sheet spellings can be corrected under `NAME_FIXES`.
 
 ## Adding things
 
