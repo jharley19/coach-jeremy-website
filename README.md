@@ -1,12 +1,65 @@
-# Coach Jeremy Harley — website
+# Coach Jeremy Harley — coaching website
 
-A static site (plain HTML/CSS/JS, no build step). All content lives in the `data/` folder:
+The website for Coach Jeremy Harley's soccer and futsal coaching career. It brings together:
+
+- **About:** a coaching bio, contact email, and buttons to book a private training or film session.
+- **Team history:** one page per team per season, with the record, results, roster, player stats, a season recap, memorable moments and photos.
+- **Stats & records:** every goal and assist recorded, with separate outdoor and futsal pages.
+- **Game film:** links to the [YouTube channel](https://www.youtube.com/@CoachJeremyHarley).
+
+## Teams on the site
+
+| Team | Type | Seasons |
+| --- | --- | --- |
+| ASA 2009/10 Boys Red | Futsal | 2027 |
+| ASA 2009/10 Boys White | Outdoor | Fall 2026 🏆 |
+| ASA 2008/09 Girls Red | Outdoor | Fall 2025 & Spring 2026 |
+| SMYO Tortas | Futsal | 2026 |
+| SMYO Legacy | Outdoor | Spring 2025, Fall 2024, Spring 2024 |
+| SMYO Panthers | Futsal | Winter 2025 🏆 |
+| McDonough Boys (Varsity & JV) | Outdoor | Fall 2024 |
+| SMYO Kings | Futsal | Winter 2025, Winter 2024 |
+| SMYO Knights | Outdoor | Fall 2023 |
+| SMYO U15 Girls Phoenix | Outdoor | Spring 2023 |
+
+🏆 = championship season
+
+## Quick start
+
+There is no build step: it's plain HTML, CSS and JavaScript. To preview it:
+
+```bash
+python3 -m http.server 8765
+```
+
+Then open http://localhost:8765. Opening `index.html` directly in a browser also works.
+
+## Project layout
+
+```
+index.html            Homepage
+season.html           Season page (season.html?id=<season-id>)
+stats.html            Stats & records (stats.html?type=outdoor | futsal)
+assets/css/style.css  Styles
+assets/js/site.js     Builds every page from the data files
+assets/img/           Web-sized photos used by the site
+assets/video/         Web-sized video
+data/site-data.js     Bio, contact, booking, gallery, teams, seasons, results, rosters
+data/stats.js         Goals & assists per player per season (generated, see below)
+data/goals.js         Optional game-by-game goal log
+tools/import_stats.py Rebuilds data/stats.js from the Soccer Stats Google Sheet
+images/               Original photos (not used by the site directly)
+```
+
+## Editing guide
+
+All content lives in the `data/` folder:
 
 | What you want to change | File |
 | --- | --- |
-| Bio, email, booking links, homepage gallery | `data/site-data.js` (top section) |
+| Bio, email, booking links, homepage gallery, homepage tile order | `data/site-data.js` (top section) |
 | Teams, seasons, roster, recap, memorable moments, results, photos | `data/site-data.js` (`TEAMS`) |
-| Goals & assists per player per season | `data/stats.js` — imported from the Soccer Stats Google Sheet |
+| Goals & assists per player per season | `data/stats.js`, imported from the Soccer Stats Google Sheet |
 | Optional game-by-game goal log (date, opponent, scorer, assist) | `data/goals.js` |
 
 Text in `[square brackets]` is a placeholder and shows highlighted in yellow on the site until you replace it.
@@ -17,7 +70,7 @@ Text in `[square brackets]` is a placeholder and shows highlighted in yellow on 
 - `season.html?id=<season-id>` — one page per team season: record, recap, moments, video, roster & player stats, results, photos
 - `stats.html?type=outdoor` / `stats.html?type=futsal` — records, career leaderboard and season-by-season table, filterable by team/season and player. Points = 2 per goal + 1 per assist, same as the sheet.
 
-The side nav is built automatically from `TEAMS`, so adding a team or season there adds its page and nav link.
+The side nav is built automatically from `TEAMS`, so adding a team or season there adds its page and nav link. The homepage season tiles follow `homeOrder` (newest first) at the top of `data/site-data.js`; add a new season's id there to place its tile.
 
 ## Updating stats from the Google Sheet
 
@@ -74,6 +127,12 @@ If you don't want to enter every game, leave `results` empty and fill in `record
 sips -s format jpeg -s formatOptions 78 -Z 1600 "images/my-photo.JPG" --out assets/img/my-photo.jpg
 ```
 
+`-Z 1600` shrinks large photos to 1600px on the longest side. It also enlarges smaller images, so for anything already under 1600px leave it out:
+
+```bash
+sips -s format jpeg -s formatOptions 85 "images/small-logo.png" --out assets/img/small-logo.jpg
+```
+
 ## YouTube
 
 The channel link is `youtube` at the top of `data/site-data.js`. Each season also has a `youtube: ""` field — paste a playlist or game link there and that season's "Watch film" button goes straight to it.
@@ -82,14 +141,6 @@ The channel link is `youtube` at the top of `data/site-data.js`. Each season als
 
 The booking buttons open a pre-filled email to coachjeremyharley@gmail.com. To use an online scheduler instead (Calendly, Google Calendar appointment page, etc.), paste its link into `booking.privateTraining` / `booking.filmSession` in `data/site-data.js`.
 
-## Running it locally
-
-```bash
-python3 -m http.server 8765
-```
-
-Then open http://localhost:8765. (Opening `index.html` directly also works.)
-
 ## Publishing
 
-Any static host works. With GitHub Pages: push to GitHub → repo **Settings → Pages** → deploy from the `main` branch, root folder.
+Any static host works. With GitHub Pages: merge into `main`, then in the repo go to **Settings → Pages** and deploy from the `main` branch, root folder.
