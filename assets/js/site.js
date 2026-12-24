@@ -58,25 +58,92 @@
     LINES.push(...map.values());
   });
   LINES.forEach((l) => {
-    const s = seasonById[l.season];
+    const season = seasonById[l.season];
     l.points = points(l.goals, l.assists);
-    l.teamName = s.team.name;
-    l.seasonLabel = s.label;
-    l.type = s.team.type;
+    l.teamName = season.team.name;
+    l.seasonLabel = season.label;
+    l.type = season.team.type;
   });
 
   function leaderboard(lines) {
     const map = new Map();
     lines.forEach((l) => {
       if (!map.has(l.name)) map.set(l.name, { name: l.name, goals: 0, assists: 0, teams: new Set(), seasons: 0 });
-      const p = map.get(l.name);
-      p.goals += l.goals; p.assists += l.assists; p.seasons++; p.teams.add(l.teamName);
+      const player = map.get(l.name);
+      player.goals += l.goals; player.assists += l.assists; player.seasons++; player.teams.add(l.teamName);
     });
     return [...map.values()]
       .map((p) => ({ ...p, points: points(p.goals, p.assists), teams: [...p.teams].join(", ") }))
       .sort((a, b) => b.points - a.points || b.goals - a.goals || a.name.localeCompare(b.name));
   }
   const seasonGoalsTotal = (id) => LINES.filter((l) => l.season === id).reduce((n, l) => n + l.goals, 0);
+
+  // ---------- game-by-game records ----------
+  // Reads scorers out of each result's note. Two note styles are understood:
+  //   "Liam Gibney 4G 1A, Caleb Madden 2A"         (goals and assists)
+  //   "Goals: Nate Kirby (3), Moses Pine"          (goals only)
+  // Other " · "-separated parts (League, Final, tournament names) are ignored,
+  // and guest players are left out.
+  function parseNote(note) {
+    const players = [];
+    let guestGoals = 0, withAssists = false;
+    String(note || "").split(" · ").forEach((seg) => {
+      const list = seg.match(/^Goals?:\s*(.*)$/);
+      if (list) {
+        list[1].split(/,\s*(?![^()]*\))/).forEach((part) => {
+          const parsed = part.trim().match(/^(.*?)\s*(?:\((guest)?,?\s*(\d+)?\))?$/);
+          const name = parsed[1].trim(), count = +(parsed[3] || 1);
+          if (parsed[2] || /^guest player$/i.test(name)) guestGoals += count;
+          else if (name) players.push({ name, g: count, a: 0 });
+        });
+        return;
+      }
+      const items = seg.split(", ").map((x) => x.trim().match(/^(.+?) (?:(\d+)G)? ?(?:(\d+)A)?$/));
+      if (items.every((x) => x && (x[2] || x[3]))) {
+        withAssists = true;
+        items.forEach((x) => players.push({ name: x[1], g: +(x[2] || 0), a: +(x[3] || 0) }));
+      }
+    });
+    return { players, guestGoals, withAssists };
+  }
+
+  // Best single-game and streak marks for one type (outdoor/futsal).
+  // A season counts only if every game's listed goals add up to its score
+  // (forfeits excluded). Assist and point marks also need assists listed
+  // game by game. Streaks are consecutive games within one season.
+  function gameRecords(type) {
+    const best = {};
+    const add = (key, val, name, where) => {
+      if (!(val > 0)) return;
+      const mark = best[key] || (best[key] = { val: 0, who: [] });
+      if (val > mark.val) { mark.val = val; mark.who = []; }
+      if (val === mark.val) mark.who.push({ name, where });
+    };
+    SEASONS.filter((s) => s.team.type === type && (s.results || []).length).forEach((s) => {
+      const games = s.results.map((r) => ({ r, ...parseNote(r.note), forfeit: /forfeit/i.test(r.note || "") }));
+      const complete = games.every((g) => g.players.reduce((n, p) => n + p.g, 0) + g.guestGoals === (g.forfeit ? 0 : +g.r.gf));
+      if (!complete) return;
+      const played = games.filter((g) => !g.forfeit);
+      const assistsTracked = played.every((g) => g.withAssists || !+g.r.gf) && played.some((g) => g.players.some((p) => p.a));
+      const season = `${s.team.name} · ${s.label}`;
+      played.forEach((g) => g.players.forEach((p) => {
+        const where = `${g.r.opponent}${g.r.date ? `, ${g.r.date}` : ""} · ${season}`;
+        add("goalsGame", p.g, p.name, where);
+        if (assistsTracked) { add("assistsGame", p.a, p.name, where); add("pointsGame", points(p.g, p.a), p.name, where); }
+      }));
+      const names = new Set(played.flatMap((g) => g.players.map((p) => p.name)));
+      [["goalStreak", (p) => p.g > 0, false], ["assistStreak", (p) => p.a > 0, true], ["pointStreak", (p) => p.g + p.a > 0, true]]
+        .forEach(([key, hit, needsAssists]) => {
+          if (needsAssists && !assistsTracked) return;
+          names.forEach((name) => {
+            let run = 0, top = 0;
+            played.forEach((g) => { const player = g.players.find((x) => x.name === name); run = player && hit(player) ? run + 1 : 0; top = Math.max(top, run); });
+            add(key, top, name, season);
+          });
+        });
+    });
+    return best;
+  }
 
   // W / L / T for one game. A game level after regular time can carry pks: [ours, theirs].
   function outcome(m) {
@@ -86,14 +153,14 @@
     return "T";
   }
 
-  function seasonRecord(s) {
-    const r = s.results || [];
-    if (r.length) {
-      const out = { w: 0, d: 0, l: 0, gf: 0, ga: 0, gp: r.length };
-      r.forEach((m) => {
+  function seasonRecord(s, results) {
+    const games = results || s.results || [];
+    if (games.length) {
+      const out = { w: 0, d: 0, l: 0, gf: 0, ga: 0, gp: games.length };
+      games.forEach((m) => {
         out.gf += +m.gf || 0; out.ga += +m.ga || 0;
-        const o = outcome(m);
-        if (o === "W") out.w++; else if (o === "L") out.l++; else out.d++;
+        const result = outcome(m);
+        if (result === "W") out.w++; else if (result === "L") out.l++; else out.d++;
       });
       return out;
     }
@@ -113,8 +180,8 @@
         th.setAttribute("aria-sort", asc ? "ascending" : "descending");
         const dir = asc ? 1 : -1;
         (typeof rows === "function" ? rows() : rows).sort((a, b) => {
-          const x = a[key], y = b[key];
-          return (typeof x === "number" ? x - y : String(x).localeCompare(String(y))) * dir;
+          const aVal = a[key], bVal = b[key];
+          return (typeof aVal === "number" ? aVal - bVal : String(aVal).localeCompare(String(bVal))) * dir;
         });
         renderRows(typeof rows === "function" ? rows() : rows);
       });
@@ -126,21 +193,38 @@
     const page = document.body.dataset.page;
     const currentSeason = params.get("id");
     const currentType = params.get("type") || "outdoor";
-    const group = (type) =>
-      TEAMS.filter((t) => t.type === type)
+    const seasonLink = (s, label) =>
+      `<a href="${seasonUrl(s.id)}"${s.id === currentSeason ? ' class="active" aria-current="page"' : ""}>${esc(label)}${
+        isChamp(s) ? '<span class="trophy" aria-label="Champions" role="img">🏆</span>' : ""
+      }</a>`;
+    // Sort key for labels like "Fall 2024", "Winter 2025" or "2026".
+    const TERM = { winter: 0, spring: 1, summer: 2, fall: 3 };
+    const seasonKey = (label) => {
+      const year = Number((label.match(/\d{4}/) || [0])[0]);
+      const term = TERM[(label.match(/[a-z]+/i) || [""])[0].toLowerCase()] ?? 0;
+      return year * 10 + term;
+    };
+    const details = (title, items) => {
+      const open = items.some((i) => i.s.id === currentSeason);
+      return `<details${open ? " open" : ""}><summary>${esc(title)}</summary>${items.map((i) => seasonLink(i.s, i.label)).join("")}</details>`;
+    };
+    const group = (type) => {
+      const seen = new Set();
+      return TEAMS.filter((t) => t.type === type)
         .map((t) => {
-          const open = (t.seasons || []).some((s) => s.id === currentSeason);
-          const links = (t.seasons || [])
-            .map(
-              (s) =>
-                `<a href="${seasonUrl(s.id)}"${s.id === currentSeason ? ' class="active" aria-current="page"' : ""}>${esc(s.label)}${
-                  isChamp(s) ? '<span class="trophy" aria-label="Champions" role="img">🏆</span>' : ""
-                }</a>`
-            )
-            .join("");
-          return `<details${open ? " open" : ""}><summary>${esc(t.name)}</summary>${links}</details>`;
+          if (!t.navGroup) return details(t.name, (t.seasons || []).map((s) => ({ s, label: s.label })));
+          if (seen.has(t.navGroup)) return "";
+          seen.add(t.navGroup);
+          const items = TEAMS.filter((o) => o.type === type && o.navGroup === t.navGroup)
+            .flatMap((o) => {
+              const short = o.club && o.name.startsWith(o.club + " ") ? o.name.slice(o.club.length + 1) : o.name;
+              return (o.seasons || []).map((s) => ({ s, label: `${short} ${s.label}` }));
+            })
+            .sort((a, b) => seasonKey(b.s.label) - seasonKey(a.s.label)); // newest first
+          return details(t.navGroup, items);
         })
         .join("");
+    };
     const link = (href, label, ico, active) =>
       `<a href="${href}"${active ? ' class="active" aria-current="page"' : ""}><span class="ico" aria-hidden="true">${ico}</span>${label}</a>`;
 
@@ -194,11 +278,11 @@
       if (e.key === "Tab") { e.preventDefault(); closeBtn.focus(); } // only one focusable element
     });
     document.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-full]");
-      if (!b) return;
-      opener = b;
-      img.src = b.dataset.full;
-      img.alt = b.querySelector("img")?.alt || "";
+      const trigger = e.target.closest("[data-full]");
+      if (!trigger) return;
+      opener = trigger;
+      img.src = trigger.dataset.full;
+      img.alt = trigger.querySelector("img")?.alt || "";
       lb.classList.add("open");
       closeBtn.focus();
     });
@@ -229,11 +313,11 @@
     $("#gallery").innerHTML = (SITE.gallery || []).map(photoButton).join("");
 
     const order = SITE.homeOrder || [];
-    const rank = (s) => { const i = order.indexOf(s.id); return i < 0 ? order.length + SEASONS.indexOf(s) : i; };
+    const rank = (s) => { const position = order.indexOf(s.id); return position < 0 ? order.length + SEASONS.indexOf(s) : position; };
     $("#team-grid").innerHTML = SEASONS.slice().sort((a, b) => rank(a) - rank(b)).map((s) => {
-      const p = (s.photos || [])[0];
+      const photo = (s.photos || [])[0];
       return `<a class="card team-card" href="${seasonUrl(s.id)}">
-        <div class="thumb">${p ? `<img src="${IMG}${esc(p.src)}" alt="" loading="lazy">` : ""}</div>
+        <div class="thumb">${photo ? `<img src="${IMG}${esc(photo.src)}" alt="" loading="lazy">` : ""}</div>
         <div class="body">
           <span class="tag ${s.team.type === "futsal" ? "futsal" : ""}">${s.team.type}</span>
           ${isChamp(s) ? '<span class="tag champ">🏆 Champions</span>' : ""}
@@ -245,43 +329,66 @@
 
   // ---------- SEASON ----------
   function renderSeason() {
-    const s = seasonById[params.get("id")] || SEASONS[0];
-    if (!s) return;
-    const t = s.team;
-    document.title = `${t.name} — ${s.label} | ${SITE.name}`;
-    const hero = (s.photos || [])[0];
-    const rec = seasonRecord(s);
-    const seasonGoals = GOALS.filter((g) => g.season === s.id);
-    const board = leaderboard(LINES.filter((l) => l.season === s.id));
+    const season = seasonById[params.get("id")] || SEASONS[0];
+    if (!season) return;
+    const team = season.team;
+    document.title = `${team.name} — ${season.label} | ${SITE.name}`;
+    const hero = (season.photos || [])[0];
+    const rec = seasonRecord(season);
+    const seasonGoals = GOALS.filter((g) => g.season === season.id);
+    const board = leaderboard(LINES.filter((l) => l.season === season.id));
 
-    const siblingTabs = (t.seasons || []).length > 1
-      ? `<nav class="season-tabs" aria-label="${esc(t.name)} seasons">${t.seasons.map((o) =>
-          `<a href="${seasonUrl(o.id)}"${o.id === s.id ? ' class="active" aria-current="page"' : ""}>${esc(o.label)}</a>`).join("")}</nav>`
+    const siblingTabs = (team.seasons || []).length > 1
+      ? `<nav class="season-tabs" aria-label="${esc(team.name)} seasons">${team.seasons.map((o) =>
+          `<a href="${seasonUrl(o.id)}"${o.id === season.id ? ' class="active" aria-current="page"' : ""}>${esc(o.label)}</a>`).join("")}</nav>`
       : "";
 
     // Roster with goals/assists merged in from goals.js and extras from playerStats
     const byName = Object.fromEntries(board.map((p) => [p.name, p]));
-    const showNum = (s.roster || []).some((r) => r.number !== undefined && r.number !== "");
-    const showPos = (s.roster || []).some((r) => r.position);
-    const rosterNames = new Set((s.roster || []).map((r) => r.name));
+    const showNum = (season.roster || []).some((r) => r.number !== undefined && r.number !== "");
+    const showPos = (season.roster || []).some((r) => r.position);
+    const rosterNames = new Set((season.roster || []).map((r) => r.name));
     const rosterRows = [
-      ...(s.roster || []),
+      ...(season.roster || []),
       ...board.filter((p) => !rosterNames.has(p.name)).map((p) => ({ name: p.name, number: "", position: "" }))
     ].map((r) => ({
       number: r.number === "" || r.number == null ? 999 : +r.number,
       numberLabel: r.number ?? "",
       name: r.name,
+      captain: !!r.captain,
       position: r.position || "",
       goals: byName[r.name]?.goals || 0,
       assists: byName[r.name]?.assists || 0,
       points: byName[r.name]?.points || 0
     }));
 
-    const hasDates = (s.results || []).some((m) => m.date);
-    const resultRows = (s.results || []).map((m, i) => {
+    const capBadge = '<span class="cap-badge" aria-hidden="true">C</span><span class="sr-only"> (captain)</span>';
+
+    const hasDates = (season.results || []).some((m) => m.date);
+    const rowsFor = (list) => list.map((m, i) => {
       const res = outcome(m);
       return `<tr><td>${esc(m.date || (hasDates ? "" : i + 1))}</td><td>${esc(m.opponent)}</td><td class="num"><span class="res-${res.toLowerCase()}">${res}</span> ${esc(m.gf)}–${esc(m.ga)}${m.pks ? ` <small>(${esc(m.pks[0])}–${esc(m.pks[1])} PKs)</small>` : ""}</td><td>${esc(m.note || "")}</td></tr>`;
     }).join("");
+    const resultRows = rowsFor(season.results || []);
+
+    // Seasons that cover more than one squad (e.g. Varsity and JV) tag each result with squad: "...".
+    // Each squad then gets its own record row and results table.
+    const squadNames = [...new Set((season.results || []).map((m) => m.squad).filter(Boolean))];
+    const squads = squadNames.map((name, i) => {
+      const list = (season.results || []).filter((m) => m.squad === name);
+      return { name, slug: "squad-" + i, list, rec: seasonRecord(season, list) };
+    });
+    const untagged = (season.results || []).filter((m) => !m.squad);
+    if (squads.length && untagged.length) squads.push({ name: "Other games", slug: "squad-other", list: untagged, rec: seasonRecord(season, untagged) });
+    const recordRow = (r, label) => `<div class="record-row" aria-label="${esc(label)}">
+          <div class="stat"><b>${r.w}-${r.l}-${r.d}</b><span>W-L-T</span></div>
+          <div class="stat"><b>${r.gp || "—"}</b><span>Games</span></div>
+          <div class="stat"><b>${r.gf ?? "—"}</b><span>Goals for</span></div>
+          <div class="stat"><b>${r.ga ?? "—"}</b><span>Goals against</span></div>
+        </div>`;
+    const resultsTable = (list, caption) => `<div class="table-wrap"><table><caption class="sr-only">${esc(caption)}</caption>
+          <thead><tr><th scope="col">${hasDates ? "Date" : "Game"}</th><th scope="col">Opponent</th><th scope="col" class="num">Result</th><th scope="col">Notes</th></tr></thead>
+          <tbody>${rowsFor(list)}</tbody></table></div>`;
 
     const goalRows = seasonGoals.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).map((g) =>
       `<tr><td>${esc(g.date)}</td><td>${esc(g.opponent)}</td><td>${esc(g.scorer)}</td><td>${esc(g.assist || "—")}</td><td>${esc([g.type, g.note].filter(Boolean).join(" · "))}</td></tr>`
@@ -291,50 +398,42 @@
       <header class="season-hero">
         ${hero ? `<img src="${IMG}${esc(hero.src)}" alt="">` : ""}
         <div class="container">
-          <div class="crumbs"><a href="index.html#teams">Teams</a> › ${esc(t.club)} › ${t.type === "futsal" ? "Futsal" : "Outdoor"}</div>
-          <h1>${esc(t.name)}</h1>
+          <div class="crumbs"><a href="index.html#teams">Teams</a> › ${esc(team.club)} › ${team.type === "futsal" ? "Futsal" : "Outdoor"}</div>
+          <h1>${esc(team.name)}</h1>
           <div>
-            <span class="tag ${t.type === "futsal" ? "futsal" : ""}">${esc(s.label)}</span>
-            ${(s.honors || []).map((h) => `<span class="tag champ">🏆 ${esc(h)}</span>`).join(" ")}
+            <span class="tag ${team.type === "futsal" ? "futsal" : ""}">${esc(season.label)}</span>
+            ${(season.honors || []).map((h) => `<span class="tag champ">🏆 ${esc(h)}</span>`).join(" ")}
           </div>
-          ${s.youtube || SITE.youtube ? `<div class="hero-actions" style="margin-top:1rem"><a class="btn btn-primary" href="${esc(s.youtube || SITE.youtube)}" target="_blank" rel="noopener">▶ Watch ${s.youtube ? "this season's" : "team"} film<span class="sr-only"> on YouTube (opens in a new tab)</span></a></div>` : ""}
+          ${season.youtube || SITE.youtube ? `<div class="hero-actions" style="margin-top:1rem"><a class="btn btn-primary" href="${esc(season.youtube || SITE.youtube)}" target="_blank" rel="noopener">▶ Watch ${season.youtube ? "this season's" : "team"} film<span class="sr-only"> on YouTube (opens in a new tab)</span></a></div>` : ""}
           ${siblingTabs}
         </div>
       </header>
 
       <div class="container">
-        <div class="record-row" aria-label="Season record">
-          <div class="stat"><b>${rec.w}-${rec.l}-${rec.d}</b><span>W-L-T</span></div>
-          <div class="stat"><b>${rec.gp || "—"}</b><span>Games</span></div>
-          <div class="stat"><b>${rec.gf ?? "—"}</b><span>Goals for</span></div>
-          <div class="stat"><b>${rec.ga ?? "—"}</b><span>Goals against</span></div>
-        </div>
+        ${squads.length
+          ? squads.map((q) => `<h2 class="squad-h">${esc(q.name)} record</h2>${recordRow(q.rec, q.name + " record")}`).join("")
+          : recordRow(rec, "Season record")}
 
-        <section class="section two-col" aria-labelledby="recap-h">
-          <div class="card">
+        <section class="section" aria-labelledby="recap-h">
+          <div class="card recap">
             <div class="eyebrow">Season recap</div>
             <h2 id="recap-h">How the season went</h2>
-            ${(s.summary || []).map((p) => `<p>${text(p)}</p>`).join("") || '<p class="placeholder">[Add a summary in data/site-data.js]</p>'}
-          </div>
-          <div class="card">
-            <div class="eyebrow">Highlights</div>
-            <h2>Memorable moments</h2>
-            <ul class="moments">${(s.moments || []).map((m) => `<li>${text(m)}</li>`).join("")}</ul>
+            ${(season.summary || []).map((p) => `<p>${text(p)}</p>`).join("") || '<p class="placeholder">[Add a summary in data/site-data.js]</p>'}
           </div>
         </section>
 
-        ${s.video ? `<section class="section" aria-labelledby="video-h">
+        ${season.video ? `<section class="section" aria-labelledby="video-h">
           <h2 id="video-h">Video</h2>
           <div class="video-wrap"><video controls preload="metadata" playsinline ${hero ? `poster="${IMG}${esc(hero.src)}"` : ""}>
-            <source src="${VIDEO}${esc(s.video)}" type="video/mp4">
-            Your browser can't play this video. <a href="${VIDEO}${esc(s.video)}">Download it</a>.
+            <source src="${VIDEO}${esc(season.video)}" type="video/mp4">
+            Your browser can't play this video. <a href="${VIDEO}${esc(season.video)}">Download it</a>.
           </video></div>
         </section>` : ""}
 
         <section class="section" aria-labelledby="roster-h">
           <div class="subhead"><h2 id="roster-h">Roster &amp; player stats</h2><small>Select a column header to sort</small></div>
           ${rosterRows.length ? `<div class="table-wrap"><table id="roster-table">
-            <caption class="sr-only">${esc(t.name)} ${esc(s.label)} roster and stats. Select a column header to sort.</caption>
+            <caption class="sr-only">${esc(team.name)} ${esc(season.label)} roster and stats. Select a column header to sort.</caption>
             <thead><tr>
               ${showNum ? '<th scope="col" data-sort="number" data-type="num"><button type="button">#</button></th>' : ""}
               <th scope="col" data-sort="name"><button type="button">Player</button></th>
@@ -348,9 +447,10 @@
 
         ${resultRows ? `<section class="section" aria-labelledby="results-h">
           <h2 id="results-h">Results</h2>
-          <div class="table-wrap"><table><caption class="sr-only">Match results</caption>
-          <thead><tr><th scope="col">${hasDates ? "Date" : "Game"}</th><th scope="col">Opponent</th><th scope="col" class="num">Result</th><th scope="col">Notes</th></tr></thead>
-          <tbody>${resultRows}</tbody></table></div></section>` : ""}
+          ${squads.length
+            ? squads.map((q) => `<h3 id="${q.slug}-h" class="squad-results-h">${esc(q.name)} <small>${q.rec.w}-${q.rec.l}-${q.rec.d}</small></h3>${resultsTable(q.list, q.name + " results")}`).join("")
+            : resultsTable(season.results || [], "Match results")}
+          </section>` : ""}
 
         ${goalRows ? `<section class="section" aria-labelledby="goals-h">
           <h2 id="goals-h">Every goal this season</h2>
@@ -358,9 +458,9 @@
           <thead><tr><th scope="col">Date</th><th scope="col">Opponent</th><th scope="col">Scorer</th><th scope="col">Assist</th><th scope="col">Notes</th></tr></thead>
           <tbody>${goalRows}</tbody></table></div></section>` : ""}
 
-        ${(s.photos || []).length ? `<section class="section" aria-labelledby="photos-h">
+        ${(season.photos || []).length ? `<section class="section" aria-labelledby="photos-h">
           <h2 id="photos-h">Photos</h2>
-          <div class="gallery">${s.photos.map(photoButton).join("")}</div>
+          <div class="gallery">${season.photos.map(photoButton).join("")}</div>
         </section>` : ""}
       </div>`;
 
@@ -369,7 +469,7 @@
       rosterRows.sort((a, b) => b.points - a.points || b.goals - a.goals || (+a.number || 0) - (+b.number || 0) || a.name.localeCompare(b.name));
       const draw = (rows) => {
         $("tbody", table).innerHTML = rows.map((r) =>
-          `<tr>${showNum ? `<td>${esc(r.numberLabel)}</td>` : ""}<td>${esc(r.name)}</td>${showPos ? `<td>${esc(r.position)}</td>` : ""}<td class="num">${r.goals}</td><td class="num">${r.assists}</td><td class="num">${r.points}</td></tr>`
+          `<tr>${showNum ? `<td>${esc(r.numberLabel)}</td>` : ""}<td>${esc(r.name)}${r.captain ? capBadge : ""}</td>${showPos ? `<td>${esc(r.position)}</td>` : ""}<td class="num">${r.goals}</td><td class="num">${r.assists}</td><td class="num">${r.points}</td></tr>`
         ).join("");
       };
       draw(rosterRows);
@@ -410,6 +510,30 @@
     ].join("") : "";
     $("#records-section").hidden = !typeLines.length;
 
+    // Single-game records and streaks, from the scorers listed in game results
+    const gr = gameRecords(type);
+    const gameRec = (title, b, unit) => {
+      if (!b) return "";
+      const count = b.who.length;
+      const people = new Set(b.who.map((w) => w.name)).size;
+      const holder = count === 1
+        ? `<strong>${esc(b.who[0].name)}</strong><small>${esc(b.who[0].where)}</small>`
+        : `<strong>${people === 1 ? esc(b.who[0].name) : `${people} players tied`}</strong>${count > people ? `<small>Done ${count} times</small>` : ""}` +
+          `<details><summary>Show ${people === 1 ? "when" : "who"}</summary><ul>${b.who.map((w) =>
+            `<li>${esc(w.name)} <small>${esc(w.where)}</small></li>`).join("")}</ul></details>`;
+      return `<div class="card record"><div class="eyebrow">${title}</div><b>${b.val}<span class="unit">${unit}</span></b>${holder}</div>`;
+    };
+    const gameCards = [
+      gameRec("Goals in a game", gr.goalsGame, ""),
+      gameRec("Assists in a game", gr.assistsGame, ""),
+      gameRec("Points in a game", gr.pointsGame, ""),
+      gameRec("Longest goal streak", gr.goalStreak, " games"),
+      gameRec("Longest assist streak", gr.assistStreak, " games"),
+      gameRec("Longest point streak", gr.pointStreak, " games")
+    ].join("");
+    $("#game-records").innerHTML = gameCards;
+    $("#game-records-section").hidden = !gameCards;
+
     const boardTable = $("#board-table"), seasonTable = $("#season-table"), logTable = $("#log-table");
     let boardRows = [], seasonRows = [], logRows = [];
     const drawBoard = (rows) => {
@@ -433,14 +557,14 @@
 
     function update() {
       const sid = sel.value;
-      const q = $("#f-player").value.trim().toLowerCase();
+      const query = $("#f-player").value.trim().toLowerCase();
       const lines = typeLines.filter((l) => !sid || l.season === sid);
       const ranked = leaderboard(lines).map((p, i) => ({ ...p, rank: i + 1 }));
-      boardRows = ranked.filter((p) => !q || p.name.toLowerCase().includes(q));
-      seasonRows = lines.filter((l) => !q || l.name.toLowerCase().includes(q))
+      boardRows = ranked.filter((p) => !query || p.name.toLowerCase().includes(query));
+      seasonRows = lines.filter((l) => !query || l.name.toLowerCase().includes(query))
         .sort((a, b) => b.points - a.points || b.goals - a.goals);
       logRows = typeGoals.filter((g) => (!sid || g.season === sid) &&
-          (!q || (g.scorer || "").toLowerCase().includes(q) || (g.assist || "").toLowerCase().includes(q)))
+          (!query || (g.scorer || "").toLowerCase().includes(query) || (g.assist || "").toLowerCase().includes(query)))
         .map((g) => ({ ...g, teamName: seasonById[g.season].team.name, seasonLabel: seasonById[g.season].label,
           assist: g.assist || "", notes: [g.type, g.note].filter(Boolean).join(" · ") }))
         .sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -485,7 +609,7 @@
     if (page === "home") renderHome();
     if (page === "season") renderSeason();
     if (page === "stats") renderStats();
-    const y = $("#year");
-    if (y) y.textContent = new Date().getFullYear();
+    const yearEl = $("#year");
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
   });
 })();

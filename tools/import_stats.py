@@ -25,10 +25,9 @@ SEASON_COLUMNS = {
     # Panthers + Kings share one column; PLAYER_SPLITS below sends the Kings players to their season
     "SMYO Panthers + SMYO Kings Futsal 2025": "smyo-panthers-futsal-2025",
     "SMYO Legacy Spring 2025": "smyo-legacy-spring-2025",
-    # Fall 2025 + Spring 2026 are one combined page on the site (stats are added together)
-    "ASA 08/09 Girls Red Fall 2025": "asa-0809-girls-2025-26",
+    "ASA 08/09 Girls Red Fall 2025": "asa-0809-girls-fall-2025",
     "SMYO Legacy Futsal 2026": "smyo-legacy-futsal-2026",
-    "ASA 08/09 Girls Red Spring 2026": "asa-0809-girls-2025-26",
+    "ASA 08/09 Girls Red Spring 2026": "asa-0809-girls-spring-2026",
     "ASA 09/10 Boys White Fall 2026": "asa-0910-white-fall-2026",
     "ASA 09/10 Boys Red Futsal 2027": "asa-0910-red-futsal-2027",
 }

@@ -18,6 +18,7 @@ window.SEASON_STATS = {
     ["Jeyden Smith", 11, 0],
     ["Chris Braschler", 6, 0],
     ["Joe Whitten", 4, 0],
+    ["Joshua Cavanaugh", 2, 0],
     ["Devin \"Booker\" Smith", 1, 0],
     ["Ethan Marsh", 1, 0]
   ],
@@ -48,7 +49,7 @@ window.SEASON_STATS = {
     ["Ethan Marsh", 10, 10],
     ["Chris Sbordone", 7, 11],
     ["Jeyden Smith", 6, 5],
-    ["Nico Silvernans", 5, 11],
+    ["Nico Silverans", 5, 11],
     ["Ayden Madden", 5, 2],
     ["Colton Scott", 4, 9],
     ["AJ Scott", 4, 2],
@@ -79,30 +80,28 @@ window.SEASON_STATS = {
     ["Jeyden Smith", 0, 1],
     ["Omar Sillah", 0, 1]
   ],
-  "asa-0809-girls-2025-26": [
-    ["Gabriella Strickler", 14, 3],
+  "asa-0809-girls-fall-2025": [
+    ["Gabriella Strickler", 10, 3],
     ["Mekurab Moges", 2, 5],
-    ["Jamie White", 2, 3],
-    ["Natalia Riveria", 1, 3],
+    ["Sadie \"Jamie\" White", 2, 3],
     ["Alexa Hernandez", 1, 2],
-    ["Isabella Delgado", 1, 1],
-    ["Leena Masrour", 1, 1],
-    ["Hannah Alfaro Reel", 1, 0],
+    ["Natalia Riveria", 1, 2],
+    ["Isabella Delgado", 1, 0],
     ["Kyra Hubbard", 1, 0],
+    ["Leena Masrour", 1, 0],
     ["Yanisel Zelaya", 0, 4],
-    ["Anahi Perez", 0, 3],
     ["Yadira Godoy Zurita", 0, 3],
     ["Grace Sprano", 0, 2],
+    ["Anahi Perez", 0, 1],
     ["Emely Diaz Perez", 0, 1],
     ["Molly Arras", 0, 1],
-    ["Sundrea Jones", 0, 1],
-    ["Valeria Salvador", 0, 1]
+    ["Sundrea Jones", 0, 1]
   ],
   "smyo-legacy-futsal-2026": [
     ["Liam Gibney", 20, 6],
     ["Caleb Madden", 6, 9],
     ["Gianluca Meli", 4, 7],
-    ["Nico Silvernans", 3, 4],
+    ["Nico Silverans", 3, 4],
     ["Alayna Madden", 2, 1],
     ["Devin \"Booker\" Smith", 1, 3],
     ["Ayden Madden", 1, 1],
@@ -111,6 +110,15 @@ window.SEASON_STATS = {
     ["Jason Farnham", 0, 5],
     ["Gavin Carrino", 0, 1],
     ["Romeo Silverans", 0, 1]
+  ],
+  "asa-0809-girls-spring-2026": [
+    ["Gabriella Strickler", 4, 0],
+    ["Hannah Alfaro Reel", 1, 0],
+    ["Anahi Perez", 0, 2],
+    ["Isabella Delgado", 0, 1],
+    ["Leena Masrour", 0, 1],
+    ["Natalia Riveria", 0, 1],
+    ["Valeria Salvador", 0, 1]
   ],
   "asa-0910-white-fall-2026": [
     ["Elijah Lucas", 13, 5],

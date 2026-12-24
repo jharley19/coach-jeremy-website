@@ -3,7 +3,7 @@
 The website for Coach Jeremy Harley's soccer and futsal coaching career. It brings together:
 
 - **About:** a coaching bio, contact email, and buttons to book a private training or film session.
-- **Team history:** one page per team per season, with the record, results, roster, player stats, a season recap, memorable moments and photos.
+- **Team history:** one page per team per season, with the record, results, roster, player stats, a season recap and photos.
 - **Stats & records:** every goal and assist recorded, with separate outdoor and futsal pages.
 - **Game film:** links to the [YouTube channel](https://www.youtube.com/@CoachJeremyHarley).
 
@@ -13,14 +13,13 @@ The website for Coach Jeremy Harley's soccer and futsal coaching career. It brin
 | --- | --- | --- |
 | ASA 2009/10 Boys Red | Futsal | 2027 |
 | ASA 2009/10 Boys White | Outdoor | Fall 2026 🏆 |
-| ASA 2008/09 Girls Red | Outdoor | Fall 2025 & Spring 2026 |
+| ASA 2008/09 Girls Red | Outdoor | Spring 2026, Fall 2025 |
 | SMYO Legacy | Futsal | 2026 |
 | SMYO Legacy | Outdoor | Spring 2025, Fall 2024, Spring 2024 |
 | SMYO Panthers | Futsal | Winter 2025 🏆 |
 | McDonough Boys (Varsity & JV) | Outdoor | Fall 2024 |
 | SMYO Kings | Futsal | Winter 2025, Winter 2024 |
 | SMYO Knights | Outdoor | Fall 2023 |
-| SMYO U15 Girls Phoenix | Outdoor | Spring 2023 |
 
 🏆 = championship season
 
@@ -29,10 +28,10 @@ The website for Coach Jeremy Harley's soccer and futsal coaching career. It brin
 There is no build step: it's plain HTML, CSS and JavaScript. To preview it:
 
 ```bash
-python3 -m http.server 8765
+python3 tools/dev_server.py
 ```
 
-Then open http://localhost:8765. Opening `index.html` directly in a browser also works.
+Then open http://localhost:8765. Pages reload by themselves when you save a change to the HTML, CSS, JS, data files or photos, and the browser never shows a stale copy. (`python3 -m http.server 8765` or opening `index.html` directly also work, but you may need a hard refresh to see changes.)
 
 ## Project layout
 
@@ -48,6 +47,7 @@ data/site-data.js     Bio, contact, booking, gallery, teams, seasons, results, r
 data/stats.js         Goals & assists per player per season (generated, see below)
 data/goals.js         Optional game-by-game goal log
 tools/import_stats.py Rebuilds data/stats.js from the Soccer Stats Google Sheet
+tools/dev_server.py   Local preview server with live reload
 images/               Original photos (not used by the site directly)
 ```
 
@@ -58,7 +58,7 @@ All content lives in the `data/` folder:
 | What you want to change | File |
 | --- | --- |
 | Bio, email, booking links, homepage gallery, homepage tile order | `data/site-data.js` (top section) |
-| Teams, seasons, roster, recap, memorable moments, results, photos | `data/site-data.js` (`TEAMS`) |
+| Teams, seasons, roster, recap, results, photos | `data/site-data.js` (`TEAMS`) |
 | Goals & assists per player per season | `data/stats.js`, imported from the Soccer Stats Google Sheet |
 | Optional game-by-game goal log (date, opponent, scorer, assist) | `data/goals.js` |
 
@@ -67,7 +67,7 @@ Text in `[square brackets]` is a placeholder and shows highlighted in yellow on 
 ## Pages
 
 - `index.html` — homepage: bio, booking (private training / film session), email, all teams, gallery
-- `season.html?id=<season-id>` — one page per team season: record, recap, moments, video, roster & player stats, results, photos
+- `season.html?id=<season-id>` — one page per team season: record, recap, video, roster & player stats, results, photos
 - `stats.html?type=outdoor` / `stats.html?type=futsal` — records, career leaderboard and season-by-season table, filterable by team/season and player. Points = 2 per goal + 1 per assist, same as the sheet.
 
 The side nav is built automatically from `TEAMS`, so adding a team or season there adds its page and nav link. The homepage season tiles follow `homeOrder` (newest first) at the top of `data/site-data.js`; add a new season's id there to place its tile.
@@ -105,7 +105,7 @@ roster: [
 ],
 ```
 
-Spell names exactly as they are in the sheet so stats line up with roster entries.
+Spell names exactly as they are in the sheet so stats line up with roster entries. Add `captain: true` to a player to mark them with a **C** in the roster table.
 
 **Results** (optional — the W-L-T record and goals for/against are worked out from these):
 
@@ -116,6 +116,12 @@ results: [
 ```
 
 A game that was level and went to penalties gets `pks: [4, 3]` (ours, theirs), which decides the W or L.
+
+If one season page covers more than one squad (McDonough Varsity and JV), give each game `squad: "Varsity"` or `squad: "JV"`. The page then shows a separate record and results table for each squad.
+
+To list several teams under one sidebar heading, give each team the same `navGroup` (the SMYO teams use `navGroup: "SMYO U19 Coed"`). Their seasons are then listed newest first as "Legacy Spring 2025", "Legacy Fall 2024" and so on, with outdoor and futsal kept apart.
+
+The **Game records & streaks** on the stats pages are read from each game's `note`. Parts are separated by ` · `, and the scorers part is either `Liam Gibney 4G 1A, Caleb Madden 2A` (goals and assists) or `Goals: Nate Kirby (3), Moses Pine` (goals only). Mark guests with `(guest)` or `guest player (2)`, and forfeits with "Forfeit" in the note. A season only counts if every game's listed goals add up to its score. Assist and point records also need assists listed in the first style.
 
 If you don't want to enter every game, leave `results` empty and fill in `record: { w: 8, l: 2, d: 1 }` instead (`d` is ties).
 
