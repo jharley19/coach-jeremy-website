@@ -302,8 +302,10 @@
     });
   }
 
+  // A photo's optional `focus` ("50% 30%") is the point kept in view when it's cropped.
+  const focusStyle = (p) => (p && p.focus ? ` style="object-position: ${esc(p.focus)}"` : "");
   const photoButton = (p) =>
-    `<button type="button" data-full="${IMG}${esc(p.src)}" aria-label="View larger: ${esc(p.alt)}"><img src="${IMG}${esc(p.src)}" alt="${esc(p.alt)}" loading="lazy"></button>`;
+    `<button type="button" data-full="${IMG}${esc(p.src)}" aria-label="View larger: ${esc(p.alt)}"><img src="${IMG}${esc(p.src)}" alt="${esc(p.alt)}" loading="lazy"${focusStyle(p)}></button>`;
 
   // ---------- HOME ----------
   function renderHome() {
@@ -340,7 +342,7 @@
     $("#team-grid").innerHTML = SEASONS.slice().sort((a, b) => rank(a) - rank(b)).map((s) => {
       const photo = (s.photos || [])[0];
       return `<a class="card team-card" href="${seasonUrl(s.id)}">
-        <div class="thumb">${photo ? `<img src="${IMG}${esc(photo.src)}" alt="" loading="lazy">` : ""}</div>
+        <div class="thumb">${photo ? `<img src="${IMG}${esc(photo.src)}" alt="" loading="lazy"${focusStyle(photo)}>` : ""}</div>
         <div class="body">
           <span class="tag ${s.team.type === "futsal" ? "futsal" : ""}">${s.team.type}</span>
           ${isChamp(s) ? '<span class="tag champ">🏆 Champions</span>' : isRunnerUp(s) ? '<span class="tag silver">🥈 Runners-up</span>' : ""}
@@ -419,7 +421,7 @@
 
     $("#main-content").innerHTML = `
       <header class="season-hero">
-        ${hero ? `<img src="${IMG}${esc(hero.src)}" alt="">` : ""}
+        ${hero ? `<img src="${IMG}${esc(hero.src)}" alt=""${focusStyle(hero)}>` : ""}
         <div class="container">
           <div class="crumbs"><a href="index.html#teams">Teams</a> › ${esc(team.club)} › ${team.type === "futsal" ? "Futsal" : "Outdoor"}</div>
           <h1>${esc(team.name)}</h1>

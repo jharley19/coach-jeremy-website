@@ -65,30 +65,37 @@ window.SITE = {
   gallery: [
     {
       src: "coach-jeremy-champion.jpg",
+focus: "48% 27%",
       alt: "Coach Jeremy holding a championship trophy",
     },
     {
       src: "coach-jeremy-whiteboard.jpg",
+focus: "54% 15%",
       alt: "Coach Jeremy at the whiteboard",
     },
     {
       src: "coach-jeremy-coaching-girls.jpg",
+focus: "47% 35%",
       alt: "Coach Jeremy coaching a girls team",
     },
     {
       src: "coach-jeremy-futsal-coaching.jpg",
+focus: "58% 11%",
       alt: "Coach Jeremy coaching futsal",
     },
     {
       src: "coach-jeremy-mcdonough-announcement.jpg",
+focus: "46% 21%",
       alt: "Welcome to Ram Nation — Coach Jeremy Harley",
     },
     {
       src: "coach-jeremy-smyo-headshot.jpg",
+focus: "49% 31%",
       alt: "Coach Jeremy SMYO headshot",
     },
     {
       src: "coach-jeremy-asa-headshot.jpg",
+focus: "48% 41%",
       alt: "Coach Jeremy in an Alexandria Soccer Association top",
     },
   ],
@@ -104,7 +111,8 @@ window.SITE = {
  * Season fields (all optional except id + label):
  *   id        unique, used in links and in data/goals.js  (no spaces)
  *   label     e.g. "Fall 2024"
- *   photos    [{ src, alt }]  first photo is the page's banner
+ *   photos    [{ src, alt, focus }]  first photo is the page's banner
+ *             focus is optional, e.g. "50% 30%" (left-right, top-bottom): the spot kept in view when the photo is cropped
  *   video     file in assets/video/
  *   youtube   link to this season's YouTube playlist or a game video (adds a "Watch film" button)
  *   summary   ["paragraph", "paragraph"]
@@ -153,20 +161,22 @@ window.TEAMS = [
             src: "asa-09-10-white-team-championship-picture.jpg",
             alt: "ASA 09/10 Boys White championship team photo",
           },
-          { src: "asa-09-10-white-team-huddle.jpg", alt: "Team huddle" },
+          { src: "asa-09-10-white-team-huddle.jpg", focus: "51% 34%", alt: "Team huddle" },
           {
             src: "asa-09-10-white-team-halloween.jpg",
+focus: "29% 42%",
             alt: "Halloween team photo",
           },
           {
             src: "coach-jeremy-champion.jpg",
+focus: "48% 27%",
             alt: "Coach Jeremy with the trophy",
           },
-          { src: "asa-09-10-white-trophy-celebration.jpg", alt: "Players collecting their Columbia Fall Classic champions medals" },
+          { src: "asa-09-10-white-trophy-celebration.jpg", focus: "50% 35%", alt: "Players collecting their Columbia Fall Classic champions medals" },
           { src: "asa-09-10-white-championship-goal.jpg", alt: "Team photo in front of the goal after the Columbia Fall Classic" },
-          { src: "asa-09-10-white-umd-game.jpg", alt: "Team at a University of Maryland men's soccer game" },
-          { src: "asa-09-10-white-umd-mckeldin.jpg", alt: "Team on McKeldin Mall at the University of Maryland" },
-          { src: "asa-09-10-white-topgolf.jpg", alt: "Team outing at Topgolf" },
+          { src: "asa-09-10-white-umd-game.jpg", focus: "47% 44%", alt: "Team at a University of Maryland men's soccer game" },
+          { src: "asa-09-10-white-umd-mckeldin.jpg", focus: "61% 40%", alt: "Team on McKeldin Mall at the University of Maryland" },
+          { src: "asa-09-10-white-topgolf.jpg", focus: "54% 43%", alt: "Team outing at Topgolf" },
         ],
         video: "asa-09-10-white-team-championship-celebration.mp4",
         youtube: "",
@@ -235,7 +245,7 @@ window.TEAMS = [
         results: [
           { date: "Feb 27, 2026", opponent: "vs Villarreal VA ECNL RL G 08/07", gf: 0, ga: 4, note: "Alexandria Soccer Kickoff" },
           { date: "Feb 28, 2026", opponent: "vs VSA 08/07G Premier Royal", gf: 0, ga: 1, note: "Alexandria Soccer Kickoff" },
-          { date: "Mar 1, 2026", opponent: "vs FC Charles HS Girls (08/09) Red", gf: 0, ga: 5, note: "Alexandria Soccer Kickoff" },
+          { date: "Mar 1, 2026", opponent: "vs FC Charles HS Girls (08/09) Red", gf: 0, ga: 5, note: "Alexandria Soccer Kickoff · Forfeit loss" },
           { date: "Mar 21, 2026", opponent: "vs RU Orange NPL Elite G08/07", gf: 0, ga: 3, note: "PWSI Icebreaker" },
           { date: "Mar 21, 2026", opponent: "vs GFRSC 08/07G White", gf: 0, ga: 2, note: "PWSI Icebreaker" },
           { date: "Mar 22, 2026", opponent: "vs VSA 09G Premier Red", gf: 0, ga: 2, note: "PWSI Icebreaker" },
@@ -277,13 +287,14 @@ window.TEAMS = [
         label: "Fall 2025",
         honors: ["Runners-up"],
         photos: [
-          { src: "asa-08-09-girls.jpg", alt: "ASA 08/09 Girls Red team photo" },
+          { src: "asa-08-09-girls.jpg", focus: "53% 27%", alt: "ASA 08/09 Girls Red team photo" },
           {
             src: "asa-08-09-girls-wsh-spirit-game.jpg",
             alt: "Team at a Washington Spirit game",
           },
           {
             src: "coach-jeremy-coaching-girls.jpg",
+focus: "47% 35%",
             alt: "Coach Jeremy coaching",
           },
         ],
@@ -455,7 +466,7 @@ window.TEAMS = [
         id: "smyo-legacy-fall-2024",
         label: "Fall 2024",
         photos: [
-          { src: "smyo-legacy-fall-2024.jpg", alt: "SMYO Legacy Fall 2024" },
+          { src: "smyo-legacy-fall-2024.jpg", focus: "50% 30%", alt: "SMYO Legacy Fall 2024" },
         ],
         youtube: "",
         summary: [
@@ -509,6 +520,7 @@ window.TEAMS = [
         photos: [
           {
             src: "smyo-legacy-spring-2024.jpg",
+focus: "50% 38%",
             alt: "SMYO Legacy Spring 2024",
           },
         ],
@@ -581,10 +593,12 @@ window.TEAMS = [
           },
           {
             src: "smyo-panthers-championship-dinner.jpg",
+focus: "84% 52%",
             alt: "Championship dinner",
           },
           {
             src: "coach-jeremy-futsal-coaching.jpg",
+focus: "58% 11%",
             alt: "Coach Jeremy coaching futsal",
           },
         ],
@@ -629,25 +643,28 @@ window.TEAMS = [
         photos: [
           {
             src: "mcdonough-varsity-boys-fall-2024.jpg",
+focus: "49% 43%",
             alt: "McDonough Varsity Boys Fall 2024",
           },
           {
             src: "mcdonough-jv-boys-fall-2024.jpg",
+focus: "44% 41%",
             alt: "McDonough JV Boys Fall 2024",
           },
           {
             src: "coach-jeremy-mcdonough-announcement.jpg",
+focus: "46% 21%",
             alt: "Welcome to Ram Nation announcement",
           },
-          { src: "mcdonough-aj-scott.jpg", alt: "AJ Scott holding the McDonough game jersey with the coaches" },
-          { src: "mcdonough-booker.jpg", alt: "Devin \"Booker\" Smith holding the McDonough game jersey with the coaches" },
-          { src: "mcdonough-ethan-marsh.jpg", alt: "Ethan Marsh holding the McDonough game jersey with the coaches" },
-          { src: "mcdonough-gavin.jpg", alt: "Gavin Carrino holding the McDonough game jersey with the coaches" },
-          { src: "mcdonough-joe-ben-afful.jpg", alt: "Joe-Ben Afful holding the McDonough game jersey with the coaches" },
-          { src: "mcdonough-marvin.jpg", alt: "Marvin holding the McDonough game jersey with the coaches" },
-          { src: "mcdonough-omar.jpg", alt: "Omar Sillah holding the McDonough game jersey with the coaches" },
-          { src: "mcdonough-ryan-casas.jpg", alt: "Ryan Casas holding the McDonough game jersey with the coaches" },
-          { src: "mcdonough-sbordone.jpg", alt: "Chris Sbordone holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-aj-scott.jpg", focus: "49% 34%", alt: "AJ Scott holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-booker.jpg", focus: "54% 30%", alt: "Devin \"Booker\" Smith holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-ethan-marsh.jpg", focus: "51% 32%", alt: "Ethan Marsh holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-gavin.jpg", focus: "52% 25%", alt: "Gavin Carrino holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-joe-ben-afful.jpg", focus: "46% 32%", alt: "Joe-Ben Afful holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-marvin.jpg", focus: "52% 23%", alt: "Marvin holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-omar.jpg", focus: "50% 32%", alt: "Omar Sillah holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-ryan-casas.jpg", focus: "47% 38%", alt: "Ryan Casas holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-sbordone.jpg", focus: "54% 37%", alt: "Chris Sbordone holding the McDonough game jersey with the coaches" },
           { src: "mcdonough-marvin-onside.jpg", alt: "Game film still captioned \"marvin was on.\"" },
         ],
         youtube: "",
@@ -731,7 +748,7 @@ window.TEAMS = [
             src: "smyo-kings-futsal-2023-24.jpg",
             alt: "SMYO Kings futsal 2023/24",
           },
-          { src: "smyo-kings-futsal-2024-ethan.jpg", alt: "Kings Winter 2024 futsal game moment with Ethan" },
+          { src: "smyo-kings-futsal-2024-ethan.jpg", focus: "60% 35%", alt: "Kings Winter 2024 futsal game moment with Ethan" },
         ],
         youtube: "",
         summary: [
