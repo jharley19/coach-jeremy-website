@@ -156,11 +156,6 @@ h3 { font-size: 1.3rem; font-weight: 600; }
 /* ---------- Bio ---------- */
 .bio-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2.5rem; align-items: start; }
 .bio-grid p { margin: 0 0 1rem; }
-.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
-.chip {
-  background: #e8f6ee; color: #146c3a; font-size: .82rem; font-weight: 600;
-  padding: .3rem .75rem; border-radius: 999px;
-}
 .stat-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
 .stat {
   background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
@@ -168,6 +163,17 @@ h3 { font-size: 1.3rem; font-weight: 600; }
 }
 .stat b { font-family: var(--display); font-size: 2.4rem; display: block; line-height: 1; color: var(--navy); }
 .stat span { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+
+.bio-side { display: grid; gap: 1rem; }
+.side-card { padding: 1.1rem 1.25rem; }
+.side-card h3 { margin: 0 0 .6rem; font-size: 1rem; }
+.trophies, .licenses { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.trophies li { display: flex; gap: .6rem; align-items: flex-start; }
+.trophies .medal { font-size: 1.2rem; line-height: 1.3; }
+.trophies strong { display: block; font-size: .92rem; }
+.trophies span:not(.medal) { font-size: .8rem; color: var(--muted); }
+.licenses li { font-size: .92rem; padding-left: 1.1rem; position: relative; }
+.licenses li::before { content: "✓"; position: absolute; left: 0; color: var(--pitch); font-weight: 700; }
 
 /* ---------- Booking ---------- */
 .book-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-top: 1.5rem; }
@@ -212,6 +218,7 @@ h3 { font-size: 1.3rem; font-weight: 600; }
 }
 .tag.futsal { background: #fff1cf; color: #8a5a00; }
 .tag.champ { background: var(--gold); color: var(--navy); }
+.tag.silver { background: linear-gradient(180deg, #d4dbe3, #a9b4c1); color: var(--navy); }
 
 /* ---------- Season page ---------- */
 .season-hero {

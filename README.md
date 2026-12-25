@@ -2,7 +2,7 @@
 
 The website for Coach Jeremy Harley's soccer and futsal coaching career. It brings together:
 
-- **About:** a coaching bio, contact email, and buttons to book a private training or film session.
+- **About:** a coaching bio, trophy case, coaching licenses, contact email, and buttons to book a private training or film session. The bio, `trophies` and `licenses` are set in `SITE` in `data/site-data.js`.
 - **Team history:** one page per team per season, with the record, results, roster, player stats, a season recap and photos.
 - **Stats & records:** every goal and assist recorded, with separate outdoor and futsal pages.
 - **Game film:** links to the [YouTube channel](https://www.youtube.com/@CoachJeremyHarley).
@@ -48,7 +48,7 @@ data/stats.js         Goals & assists per player per season (generated, see belo
 data/goals.js         Optional game-by-game goal log
 tools/import_stats.py Rebuilds data/stats.js from the Soccer Stats Google Sheet
 tools/dev_server.py   Local preview server with live reload
-images/               Original photos (not used by the site directly)
+images/               Original photos, one folder per team (not used by the site directly)
 ```
 
 ## Editing guide
@@ -66,7 +66,7 @@ Text in `[square brackets]` is a placeholder and shows highlighted in yellow on 
 
 ## Pages
 
-- `index.html` — homepage: bio, booking (private training / film session), email, all teams, gallery
+- `index.html` — homepage: bio, trophy case, licenses, booking (private training / film session), email, all teams, gallery
 - `season.html?id=<season-id>` — one page per team season: record, recap, video, roster & player stats, results, photos
 - `stats.html?type=outdoor` / `stats.html?type=futsal` — records, career leaderboard and season-by-season table, filterable by team/season and player. Points = 2 per goal + 1 per assist, same as the sheet.
 
@@ -127,16 +127,16 @@ If you don't want to enter every game, leave `results` empty and fill in `record
 
 **A new season or team** — copy an existing season block, give it a new unique `id`, and update the label, photos and text.
 
-**Photos** — put the web-sized image in `assets/img/` and reference it by file name. The originals in `images/` aren't used by the site; to make a web-sized copy on a Mac:
+**Photos** — put the web-sized image in `assets/img/` and reference it by file name. Keep the original in that team's folder in `images/` (for example `images/smyo-legacy/`; coach photos go in `images/coach-jeremy/`). The originals aren't used by the site; to make a web-sized copy on a Mac:
 
 ```bash
-sips -s format jpeg -s formatOptions 78 -Z 1600 "images/my-photo.JPG" --out assets/img/my-photo.jpg
+sips -s format jpeg -s formatOptions 78 -Z 1600 "images/smyo-legacy/my-photo.JPG" --out assets/img/my-photo.jpg
 ```
 
 `-Z 1600` shrinks large photos to 1600px on the longest side. It also enlarges smaller images, so for anything already under 1600px leave it out:
 
 ```bash
-sips -s format jpeg -s formatOptions 85 "images/small-logo.png" --out assets/img/small-logo.jpg
+sips -s format jpeg -s formatOptions 85 "images/smyo-kings/small-logo.png" --out assets/img/small-logo.jpg
 ```
 
 ## YouTube

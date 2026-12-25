@@ -23,13 +23,25 @@ window.SITE = {
 
   // Homepage bio. Each string is one paragraph.
   bio: [
-    "[Write your coaching bio here — where you started, the clubs and schools you've coached for, and what you love about developing players.]",
-    "[Add a second paragraph about your coaching philosophy: how you train, what you emphasize (technique, decision-making, mentality), and what players and parents can expect.]",
-    "[Optional: licenses, playing background, and anything else you want people to know.]",
+    "Coach Jeremy grew up in Southern Maryland, where he played youth soccer for SMYO and at North Point High School. He later became a licensed referee, officiating for five years and developing a strong understanding of the game from multiple perspectives.",
+    "He began his coaching career while attending the University of Maryland, serving as an assistant coach for a U15 girls team that won an SMYSL championship and reached multiple finals. After graduating, Coach Jeremy took on a larger leadership role with SMYO as both a board member and head coach of the U19 coed team. Under his guidance, the program grew from just 11 players to over 40 across two teams, while also achieving an undefeated futsal season, a Potomac Futsal League championship, and an SMYSL silver medal following an undefeated outdoor regular season.",
+    "Coach Jeremy also joined the McDonough High School boys soccer program as JV head coach and varsity assistant, continuing to develop players at the high school level. He joined ASA in Fall 2025, where he led his 08/09 girls red team to a top-four NCSL finish and a runner-up placement at the Hunt Country Fall Classic. Coach Jeremy is passionate about creating a positive, competitive environment where players can grow both on and off the field, and takes pride in helping them build confidence, skill, and a love for the game.",
+    "Off the field, Coach Jeremy works as a Software Engineer at Cvent. He is an avid fantasy football player, enjoys golfing, and is a passionate fan of the Baltimore Ravens and Washington Capitals. As a Native American and proud member of the Piscataway Conoy Tribe, he actively engages with his culture through his involvement with his tribal community. He also continues to be involved with the University of Maryland’s Native American and Indigenous Student Union and regularly guest lectures in a tribal history course at UMD, where he helps educate students on the history, culture, and resilience of his people.",
   ],
 
-  // Short highlight chips shown under the bio. Edit freely.
-  highlights: ["ASA", "McDonough High School", "SMYO", "Futsal champion"],
+  // Coaching licenses, shown beside the bio.
+  licenses: ["U.S. Soccer Grassroots 11v11", "U.S. Soccer Grassroots 9v9"],
+
+  // Trophy case, newest first. place: "champion" or "silver".
+  trophies: [
+    { title: "Columbia Fall Classic", detail: "U17 Boys · Fall 2026", place: "champion" },
+    { title: "Hunt Country Fall Classic", detail: "U19 Girls · Fall 2025", place: "silver" },
+    { title: "Potomac Futsal League", detail: "U19 High School Rec · Winter 2025", place: "champion" },
+    { title: "SMYSL", detail: "U19 Coed · Spring 2025", place: "silver" },
+    { title: "SMYSL", detail: "U15 Girls · Spring 2024", place: "silver" },
+    { title: "SMYSL", detail: "U15 Girls · Spring 2023", place: "silver" },
+    { title: "SMYSL", detail: "U15 Girls · Spring 2021", place: "champion" },
+  ],
 
   // Order of the season tiles on the homepage, newest first (season ids).
   // Seasons left out of this list show after these, in TEAMS order.
@@ -75,6 +87,10 @@ window.SITE = {
       src: "coach-jeremy-smyo-headshot.jpg",
       alt: "Coach Jeremy SMYO headshot",
     },
+    {
+      src: "coach-jeremy-asa-headshot.jpg",
+      alt: "Coach Jeremy in an Alexandria Soccer Association top",
+    },
   ],
 };
 
@@ -92,7 +108,7 @@ window.SITE = {
  *   video     file in assets/video/
  *   youtube   link to this season's YouTube playlist or a game video (adds a "Watch film" button)
  *   summary   ["paragraph", "paragraph"]
- *   honors    ["League champions", ...]
+ *   honors    ["Champions"] or ["Runners-up"] (adds a 🏆 or 🥈 tag)
  *   record    { w: 0, l: 0, d: 0 }  — wins, losses, ties; used only if `results` is empty
  *   results   [{ date: "2024-09-14", opponent: "Team", gf: 3, ga: 1, note: "" }]
  *             add pks: [4, 3] (ours, theirs) to a game that was level and went to PKs
@@ -146,6 +162,11 @@ window.TEAMS = [
             src: "coach-jeremy-champion.jpg",
             alt: "Coach Jeremy with the trophy",
           },
+          { src: "asa-09-10-white-trophy-celebration.jpg", alt: "Players collecting their Columbia Fall Classic champions medals" },
+          { src: "asa-09-10-white-championship-goal.jpg", alt: "Team photo in front of the goal after the Columbia Fall Classic" },
+          { src: "asa-09-10-white-umd-game.jpg", alt: "Team at a University of Maryland men's soccer game" },
+          { src: "asa-09-10-white-umd-mckeldin.jpg", alt: "Team on McKeldin Mall at the University of Maryland" },
+          { src: "asa-09-10-white-topgolf.jpg", alt: "Team outing at Topgolf" },
         ],
         video: "asa-09-10-white-team-championship-celebration.mp4",
         youtube: "",
@@ -205,7 +226,9 @@ window.TEAMS = [
       {
         id: "asa-0809-girls-spring-2026",
         label: "Spring 2026",
-        photos: [],
+        photos: [
+          { src: "asa-08-09-girls-spring-2026.jpg", alt: "ASA 08/09 Girls Red Spring 2026 team photo" },
+        ],
         youtube: "",
         summary: ["[Season recap.]"],
         record: { w: 0, d: 0, l: 0 },
@@ -252,6 +275,7 @@ window.TEAMS = [
       {
         id: "asa-0809-girls-fall-2025",
         label: "Fall 2025",
+        honors: ["Runners-up"],
         photos: [
           { src: "asa-08-09-girls.jpg", alt: "ASA 08/09 Girls Red team photo" },
           {
@@ -374,6 +398,7 @@ window.TEAMS = [
       {
         id: "smyo-legacy-spring-2025",
         label: "Spring 2025",
+        honors: ["Runners-up"],
         photos: [
           {
             src: "smyo-legacy-spring-2025.jpg",
@@ -614,6 +639,16 @@ window.TEAMS = [
             src: "coach-jeremy-mcdonough-announcement.jpg",
             alt: "Welcome to Ram Nation announcement",
           },
+          { src: "mcdonough-aj-scott.jpg", alt: "AJ Scott holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-booker.jpg", alt: "Devin \"Booker\" Smith holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-ethan-marsh.jpg", alt: "Ethan Marsh holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-gavin.jpg", alt: "Gavin Carrino holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-joe-ben-afful.jpg", alt: "Joe-Ben Afful holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-marvin.jpg", alt: "Marvin holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-omar.jpg", alt: "Omar Sillah holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-ryan-casas.jpg", alt: "Ryan Casas holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-sbordone.jpg", alt: "Chris Sbordone holding the McDonough game jersey with the coaches" },
+          { src: "mcdonough-marvin-onside.jpg", alt: "Game film still captioned \"marvin was on.\"" },
         ],
         youtube: "",
         summary: ["[Season recap — Varsity and JV.]"],
@@ -696,6 +731,7 @@ window.TEAMS = [
             src: "smyo-kings-futsal-2023-24.jpg",
             alt: "SMYO Kings futsal 2023/24",
           },
+          { src: "smyo-kings-futsal-2024-ethan.jpg", alt: "Kings Winter 2024 futsal game moment with Ethan" },
         ],
         youtube: "",
         summary: [

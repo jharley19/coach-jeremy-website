@@ -23,6 +23,10 @@
   const seasonById = Object.fromEntries(SEASONS.map((s) => [s.id, s]));
   const seasonUrl = (id) => `season.html?id=${encodeURIComponent(id)}`;
   const isChamp = (s) => (s.honors || []).some((h) => /champ/i.test(h));
+  const isRunnerUp = (s) => !isChamp(s) && (s.honors || []).some((h) => /runner|silver|finalist/i.test(h));
+  const honorTag = (h) => /champ/i.test(h)
+    ? `<span class="tag champ">🏆 ${esc(h)}</span>`
+    : `<span class="tag silver">🥈 ${esc(h)}</span>`;
 
   function bookingHref(kind) {
     const url = SITE.booking && SITE.booking[kind];
@@ -65,15 +69,24 @@
     l.type = season.team.type;
   });
 
-  function leaderboard(lines) {
+  // Pass seasonIds to also count seasons where a player is on the roster
+  // but has no goals or assists (the same players a team page lists).
+  function leaderboard(lines, seasonIds) {
     const map = new Map();
     lines.forEach((l) => {
-      if (!map.has(l.name)) map.set(l.name, { name: l.name, goals: 0, assists: 0, teams: new Set(), seasons: 0 });
+      if (!map.has(l.name)) map.set(l.name, { name: l.name, goals: 0, assists: 0, teams: new Set(), seasonIds: new Set() });
       const player = map.get(l.name);
-      player.goals += l.goals; player.assists += l.assists; player.seasons++; player.teams.add(l.teamName);
+      player.goals += l.goals; player.assists += l.assists; player.seasonIds.add(l.season); player.teams.add(l.teamName);
+    });
+    (seasonIds || []).forEach((id) => {
+      const season = seasonById[id];
+      (season.roster || []).forEach((r) => {
+        const player = map.get(String(r.name).trim());
+        if (player) { player.seasonIds.add(id); player.teams.add(season.team.name); }
+      });
     });
     return [...map.values()]
-      .map((p) => ({ ...p, points: points(p.goals, p.assists), teams: [...p.teams].join(", ") }))
+      .map(({ seasonIds: ids, ...p }) => ({ ...p, seasons: ids.size, points: points(p.goals, p.assists), teams: [...p.teams].join(", ") }))
       .sort((a, b) => b.points - a.points || b.goals - a.goals || a.name.localeCompare(b.name));
   }
   const seasonGoalsTotal = (id) => LINES.filter((l) => l.season === id).reduce((n, l) => n + l.goals, 0);
@@ -195,7 +208,8 @@
     const currentType = params.get("type") || "outdoor";
     const seasonLink = (s, label) =>
       `<a href="${seasonUrl(s.id)}"${s.id === currentSeason ? ' class="active" aria-current="page"' : ""}>${esc(label)}${
-        isChamp(s) ? '<span class="trophy" aria-label="Champions" role="img">🏆</span>' : ""
+        isChamp(s) ? '<span class="trophy" aria-label="Champions" role="img">🏆</span>'
+          : isRunnerUp(s) ? '<span class="trophy" aria-label="Runners-up" role="img">🥈</span>' : ""
       }</a>`;
     // Sort key for labels like "Fall 2024", "Winter 2025" or "2026".
     const TERM = { winter: 0, spring: 1, summer: 2, fall: 3 };
@@ -299,7 +313,16 @@
       if (SITE.youtube) a.href = SITE.youtube; else a.hidden = true;
     });
     $("#bio").innerHTML = (SITE.bio || []).map((p) => `<p>${text(p)}</p>`).join("");
-    $("#chips").innerHTML = (SITE.highlights || []).map((h) => `<span class="chip">${esc(h)}</span>`).join("");
+    const trophies = SITE.trophies || [];
+    $("#trophies").innerHTML = trophies
+      .map((t) => {
+        const champ = t.place === "champion";
+        return `<li><span class="medal" role="img" aria-label="${champ ? "Champions" : "Runners-up"}">${champ ? "🏆" : "🥈"}</span><div><strong>${esc(t.title)}${champ ? " champions" : " runners-up"}</strong><span>${esc(t.detail)}</span></div></li>`;
+      })
+      .join("");
+    $("#trophy-card").hidden = !trophies.length;
+    $("#licenses").innerHTML = (SITE.licenses || []).map((l) => `<li>${esc(l)}</li>`).join("");
+    $("#license-card").hidden = !(SITE.licenses || []).length;
     $("#home-stats").innerHTML = [
       [TEAMS.length, "Teams coached"],
       [SEASONS.length, "Seasons"],
@@ -320,7 +343,7 @@
         <div class="thumb">${photo ? `<img src="${IMG}${esc(photo.src)}" alt="" loading="lazy">` : ""}</div>
         <div class="body">
           <span class="tag ${s.team.type === "futsal" ? "futsal" : ""}">${s.team.type}</span>
-          ${isChamp(s) ? '<span class="tag champ">🏆 Champions</span>' : ""}
+          ${isChamp(s) ? '<span class="tag champ">🏆 Champions</span>' : isRunnerUp(s) ? '<span class="tag silver">🥈 Runners-up</span>' : ""}
           <h3 style="margin-top:.5rem">${esc(s.team.name)}</h3>
           <small>${esc(s.label)} · ${esc(s.team.club)}</small>
         </div></a>`;
@@ -402,7 +425,7 @@
           <h1>${esc(team.name)}</h1>
           <div>
             <span class="tag ${team.type === "futsal" ? "futsal" : ""}">${esc(season.label)}</span>
-            ${(season.honors || []).map((h) => `<span class="tag champ">🏆 ${esc(h)}</span>`).join(" ")}
+            ${(season.honors || []).map(honorTag).join(" ")}
           </div>
           ${season.youtube || SITE.youtube ? `<div class="hero-actions" style="margin-top:1rem"><a class="btn btn-primary" href="${esc(season.youtube || SITE.youtube)}" target="_blank" rel="noopener">▶ Watch ${season.youtube ? "this season's" : "team"} film<span class="sr-only"> on YouTube (opens in a new tab)</span></a></div>` : ""}
           ${siblingTabs}
@@ -496,7 +519,8 @@
       ).join("");
 
     // Records (always across all seasons of this type)
-    const career = leaderboard(typeLines);
+    const typeSeasonIds = SEASONS.filter((s) => s.team.type === type).map((s) => s.id);
+    const career = leaderboard(typeLines, typeSeasonIds);
     const top = (rows, key) => rows.slice().sort((a, b) => b[key] - a[key] || b.points - a.points)[0];
     const rec = (title, row, key, sub) => row && row[key] > 0
       ? `<div class="card record"><div class="eyebrow">${title}</div><b>${row[key]}</b><strong>${esc(row.name)}</strong><small>${esc(sub(row))}</small></div>` : "";
@@ -559,7 +583,7 @@
       const sid = sel.value;
       const query = $("#f-player").value.trim().toLowerCase();
       const lines = typeLines.filter((l) => !sid || l.season === sid);
-      const ranked = leaderboard(lines).map((p, i) => ({ ...p, rank: i + 1 }));
+      const ranked = leaderboard(lines, sid ? [sid] : typeSeasonIds).map((p, i) => ({ ...p, rank: i + 1 }));
       boardRows = ranked.filter((p) => !query || p.name.toLowerCase().includes(query));
       seasonRows = lines.filter((l) => !query || l.name.toLowerCase().includes(query))
         .sort((a, b) => b.points - a.points || b.goals - a.goals);
